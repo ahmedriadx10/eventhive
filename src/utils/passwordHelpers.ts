@@ -8,6 +8,15 @@ const hasPassword = async (plainPassword: string) => {
   }
 };
 
-const validatePassword = async () => {};
+const validatePassword = async (
+  plainPassword: string,
+  storedPassword: string,
+) => {
+  try {
+    return await bcrypt.compare(plainPassword, storedPassword);
+  } catch (error) {
+    throw new Error("Something went wrong");
+  }
+};
 
 export const passwordHelpers = { hasPassword, validatePassword };
