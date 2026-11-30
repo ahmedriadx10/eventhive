@@ -1,4 +1,3 @@
-import cookieParser from "cookie-parser";
 import express from "express";
 import authRouter from "./modules/auth/auth.route";
 import eventsRouter from "./modules/events/events.route";
@@ -6,7 +5,6 @@ import bookingsRouter from "./modules/bookings/bookings.route";
 
 const app = express();
 
-app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded());
 
