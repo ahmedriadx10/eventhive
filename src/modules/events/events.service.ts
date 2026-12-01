@@ -60,7 +60,7 @@ const retriveAllEvents = async () => {
   return result.rows;
 };
 
-const retriveSingleEvent = async (reqParamsId:string) => {
+const retriveSingleEvent = async (reqParamsId: string) => {
   const id = parseInt(reqParamsId, 10);
 
   if (Number.isNaN(id)) throw new AppError("Invalid event id", 400);
@@ -79,15 +79,17 @@ WHERE id=$1
     throw new AppError("Event not found", 404);
   }
 
-
-const {rows:[organizer]}=await pool.query(`
+  const {
+    rows: [organizer],
+  } = await pool.query(
+    `
   SELECT id,name,email FROM users 
   WHERE id=$1
-  `,[event.organizer_id])
+  `,
+    [event.organizer_id],
+  );
 
-
-
-  return {...event,organizer};
+  return { ...event, organizer };
 };
 
 export const eventService = {
