@@ -38,4 +38,23 @@ const getAllEvent = async (req: Request, res: Response) => {
   }
 };
 
-export const eventControllers = { createEvent, getAllEvent };
+const getSingleEventById = async (req: Request, res: Response) => {
+  try {
+    const result = await eventService.retriveSingleEvent(req.params.id as string);
+
+    res
+      .status(200)
+      .json({
+        success: true,
+        message: "Event retrieved successfully",
+        data: result,
+      });
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+export const eventControllers = { createEvent, getAllEvent,getSingleEventById };

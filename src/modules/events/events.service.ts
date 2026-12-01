@@ -54,9 +54,44 @@ const insertEvnetIntoDB = async (
 const retriveAllEvents = async () => {
   const result = await pool.query(` 
   SELECT * FROM events
+  ORDER BY created_at DESC
   `);
 
   return result.rows;
 };
 
-export const eventService = { insertEvnetIntoDB, retriveAllEvents };
+const retriveSingleEvent = async (reqParamsId:string) => {
+  const id = parseInt(reqParamsId, 10);
+
+  if (Number.isNaN(id)) throw new AppError("Invalid event id", 400);
+
+  const {
+    rows: [event],
+  } = await pool.query(
+    `
+SELECT * FROM events 
+WHERE id=$1    
+    `,
+    [id],
+  );
+
+  if (!event) {
+    throw new AppError("Event not found", 404);
+  }
+
+
+const {rows:[organizer]}=await pool.query(`
+  SELECT id,name,email FROM users 
+  WHERE id=$1
+  `,[event.organizer_id])
+
+
+
+  return {...event,organizer};
+};
+
+export const eventService = {
+  insertEvnetIntoDB,
+  retriveAllEvents,
+  retriveSingleEvent,
+};
