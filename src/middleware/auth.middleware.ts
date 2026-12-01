@@ -1,7 +1,3 @@
-// {
-//   "success": false,
-//   "message": "Unauthorized - Invalid or expired authentication token."
-// }
 
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/AppError";
@@ -25,7 +21,7 @@ const verifyToken = (req: Request, res: Response, next: NextFunction) => {
       throw new AppError("Authorization token not found", 401);
     }
 
-    const decodedUser = jwt.verify(token, config.jwt_secret) as JwtPayload;
+    const decodedUser = jwt.verify(token, config.jwt_secret) as JwtPayload
 
     req.user = decodedUser;
 

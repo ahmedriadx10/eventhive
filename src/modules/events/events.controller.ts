@@ -1,12 +1,23 @@
 import type { Request, Response, NextFunction } from "express";
+import { eventService } from "./events.service";
+import type { JwtPayload } from "jsonwebtoken";
 
-const createEvent = (req: Request, res: Response) => {
-  
-  console.log('request user',req.user)
+const createEvent = async (req: Request, res: Response) => {
+  const user=req.user as JwtPayload
+  try {
+    const result = await eventService.insertEvnetIntoDB(user.id,req.body);
 
-  res
-    .status(201)
-    .json({ success: true, message: "Event creation successfull", data: {} });
+    res
+      .status(201)
+      .json({ success: true, message: "Event creation successfull", data: result });
+  } catch (error: any) {
+
+    console.log(error)
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
 };
 
 export const eventControllers = { createEvent };
