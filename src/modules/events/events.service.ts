@@ -51,4 +51,12 @@ const insertEvnetIntoDB = async (
   return result.rows[0];
 };
 
-export const eventService = { insertEvnetIntoDB };
+const retriveAllEvents = async () => {
+  const result = await pool.query(` 
+  SELECT * FROM events
+  `);
+
+  return result.rows;
+};
+
+export const eventService = { insertEvnetIntoDB, retriveAllEvents };

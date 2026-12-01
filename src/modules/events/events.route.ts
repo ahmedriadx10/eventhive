@@ -5,6 +5,7 @@ import { USER_ROLES } from "../../types/application.types";
 
 const eventsRouter = Router();
 
+eventsRouter.get("/", eventControllers.getAllEvent);
 eventsRouter.post(
   "/",
   authMiddleware.verifyToken,

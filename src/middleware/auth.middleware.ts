@@ -5,7 +5,7 @@ import jwt, { type JwtPayload } from "jsonwebtoken";
 import config from "../config";
 import type { TRoles } from "../types/application.types";
 import pool from "../db";
-const verifyToken = (req: Request, res: Response, next: NextFunction) => {
+const verifyToken =async (req: Request, res: Response, next: NextFunction) => {
   try {
     const authorization = req.headers.authorization;
 
@@ -22,6 +22,13 @@ const verifyToken = (req: Request, res: Response, next: NextFunction) => {
     }
 
     const decodedUser = jwt.verify(token, config.jwt_secret) as JwtPayload
+
+    const queryResult=await pool.query(`SELECT id,name,email FROM users
+      WHERE id=$1
+      `,[decodedUser.id])
+
+      if(!queryResult.rowCount){throw new AppError('User not found',404)}
+
 
     req.user = decodedUser;
 

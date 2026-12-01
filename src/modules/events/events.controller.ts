@@ -3,16 +3,17 @@ import { eventService } from "./events.service";
 import type { JwtPayload } from "jsonwebtoken";
 
 const createEvent = async (req: Request, res: Response) => {
-  const user=req.user as JwtPayload
+  const user = req.user as JwtPayload;
   try {
-    const result = await eventService.insertEvnetIntoDB(user.id,req.body);
+    const result = await eventService.insertEvnetIntoDB(user.id, req.body);
 
-    res
-      .status(201)
-      .json({ success: true, message: "Event creation successfull", data: result });
+    res.status(201).json({
+      success: true,
+      message: "Event creation successfull",
+      data: result,
+    });
   } catch (error: any) {
-
-    console.log(error)
+    console.log(error);
     res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Internal server error",
@@ -20,4 +21,21 @@ const createEvent = async (req: Request, res: Response) => {
   }
 };
 
-export const eventControllers = { createEvent };
+const getAllEvent = async (req: Request, res: Response) => {
+  try {
+    const result = await eventService.retriveAllEvents();
+
+    res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+export const eventControllers = { createEvent, getAllEvent };
