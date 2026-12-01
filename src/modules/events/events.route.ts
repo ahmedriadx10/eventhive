@@ -1,8 +1,15 @@
 import { Router } from "express";
+import { authMiddleware } from "../../middleware/auth.middleware";
+import { eventControllers } from "./events.controller";
+import { USER_ROLES } from "../../types/application.types";
 
-const eventsRouter=Router()
+const eventsRouter = Router();
 
+eventsRouter.post(
+  "/",
+  authMiddleware.verifyToken,
+  authMiddleware.verifyRole(USER_ROLES.organizer),
+  eventControllers.createEvent,
+);
 
-
-
-export default eventsRouter
+export default eventsRouter;
