@@ -13,5 +13,8 @@ eventsRouter.post(
   authMiddleware.verifyRole(USER_ROLES.organizer),
   eventControllers.createEvent,
 );
+eventsRouter.patch('/:id',authMiddleware.verifyToken,authMiddleware.verifyRole(USER_ROLES.organizer),eventControllers.updateSingleEvent)
+
+
 
 export default eventsRouter;

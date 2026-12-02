@@ -40,15 +40,15 @@ const getAllEvent = async (req: Request, res: Response) => {
 
 const getSingleEventById = async (req: Request, res: Response) => {
   try {
-    const result = await eventService.retriveSingleEvent(req.params.id as string);
+    const result = await eventService.retriveSingleEvent(
+      req.params.id as string,
+    );
 
-    res
-      .status(200)
-      .json({
-        success: true,
-        message: "Event retrieved successfully",
-        data: result,
-      });
+    res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully",
+      data: result,
+    });
   } catch (error: any) {
     res.status(error.statusCode || 500).json({
       success: false,
@@ -57,4 +57,36 @@ const getSingleEventById = async (req: Request, res: Response) => {
   }
 };
 
-export const eventControllers = { createEvent, getAllEvent,getSingleEventById };
+const updateSingleEvent = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const user = req.user as JwtPayload;
+
+    const result = await eventService.updateEventIntoDB(
+      user.id,
+      id as string,
+      req.body,
+    );
+
+    res
+      .status(200)
+      .json({
+        success: true,
+        message: "Event updated successfully",
+        data: result,
+      });
+  } catch (error: any) {
+    console.log("error from update handler", error);
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+export const eventControllers = {
+  createEvent,
+  getAllEvent,
+  getSingleEventById,
+  updateSingleEvent,
+};

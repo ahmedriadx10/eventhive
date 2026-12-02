@@ -6,6 +6,6 @@ import { USER_ROLES } from "../../types/application.types";
 const bookingsRouter=Router()
 
 bookingsRouter.post('/',authMiddleware.verifyToken,authMiddleware.verifyRole(USER_ROLES.attendee,USER_ROLES.organizer),bookingControllers.bookEventTicket)
-
+bookingsRouter.get('/',authMiddleware.verifyToken,bookingControllers.getUserBookings)
 
 export default bookingsRouter

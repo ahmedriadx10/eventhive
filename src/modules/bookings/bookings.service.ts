@@ -7,8 +7,6 @@ const insertBookintIntoDB = async (
   user: JwtPayload,
   bookingPayload: IEventBooking,
 ) => {
-  console.log(user);
-
   if (!bookingPayload) {
     throw new AppError("All required fields must be provided", 400);
   }
@@ -21,7 +19,7 @@ const insertBookintIntoDB = async (
   const parseTicketsBooked = parseInt(tickets_booked);
   if (Number.isNaN(parseEventId)) throw new AppError("Invalid event_id", 400);
   if (Number.isNaN(parseTicketsBooked))
-    throw new AppError("Invalid tickets_booked", 400);
+    throw new AppError("Invalid tickets_booked amount", 400);
 
   const {
     rows: [event],
@@ -39,7 +37,7 @@ const insertBookintIntoDB = async (
 
   const { organizer_id, price, total_seats, available_seats, date, id } = event;
 
-  if (organizer_id === user.id && user.role === "organizer")
+  if (organizer_id === user.id)
     throw new AppError("organizers cannot book their own events", 403);
 
   if (new Date(date) < new Date())
@@ -74,7 +72,18 @@ const insertBookintIntoDB = async (
   return result.rows[0];
 };
 
-const retriveBookingsFromDB = async () => {};
+const retriveBookingsFromDB = async (id: number) => {
+  const { rows } = await pool.query(
+    `
+    SELECT id,tickets_booked,total_price,status,created_at FROM bookings 
+    WHERE attendee_id=$1 
+    ORDER BY created_at DESC
+    `,
+    [id],
+  );
+
+  return rows;
+};
 const updateBookingIntoDB = async () => {};
 
 export const bookingsService = {

@@ -92,8 +92,108 @@ WHERE id=$1
   return { ...event, organizer };
 };
 
+const updateEventIntoDB = async (
+  userId: number,
+  eventId: string,
+  eventPayload: Partial<IEventPayload>,
+) => {
+  const parseEventId = parseInt(eventId);
+
+  if (Number.isNaN(parseEventId)) throw new AppError("Invalid event id", 400);
+
+  if (!eventPayload || Object.keys(eventPayload).length === 0)
+    throw new AppError("At least one update field required", 400);
+
+  const { title, description, category, date, location, total_seats, price } =
+    eventPayload;
+
+  // validate input
+  //find event
+  //validate organizer with event organizer_id
+
+  const {
+    rows: [event],
+  } = await pool.query(
+    `
+  SELECT * FROM events 
+  WHERE id=$1
+  `,
+    [eventId],
+  );
+
+  if (!event) throw new AppError("Event not found", 404);
+
+  if (event.organizer_id !== userId)
+    throw new AppError("Forbidden Access", 403);
+
+
+
+
+
+  // calculate total booking for this event
+
+  const { rows: bookingsResult } = await pool.query(
+    `SELECT tickets_booked FROM bookings 
+WHERE event_id=$1 
+AND status = 'confirmed'
+`,
+    [eventId],
+  );
+
+  const totalBookedSeats = bookingsResult.length
+    ? bookingsResult.reduce((acc, cur) => acc + cur.tickets_booked, 0)
+    : 0;
+
+  let sqlQuery = `
+  UPDATE events 
+  SET title=COALESCE($1,title),description=COALESCE($2,description),category=COALESCE($3,category),date=COALESCE($4,date),location=COALESCE($5,location),total_seats=COALESCE($6,total_seats),available_seats=COALESCE($7,available_seats),price=COALESCE($8,price)
+
+  WHERE id=$9 RETURNING *
+  `;
+
+  let sqlQueryParams = [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+     null, // can send only null
+      price ?? null,
+      eventId,
+    ];
+
+  if (total_seats && Number.isInteger(total_seats) && total_seats > 0) {
+    if (total_seats < totalBookedSeats)
+      throw new AppError(
+        "The new total is lower than the tickets already sold",
+        400,
+      );
+    const availableSeats = total_seats - totalBookedSeats;
+
+    sqlQueryParams = [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      availableSeats,
+      price ?? null,
+      eventId,
+    ];
+  }else{
+    throw new AppError("Total seats must be positive", 400);
+  }
+
+  const updateEvent = await pool.query(sqlQuery, sqlQueryParams);
+
+  return updateEvent.rows[0];
+};
+
 export const eventService = {
   insertEvnetIntoDB,
   retriveAllEvents,
   retriveSingleEvent,
+  updateEventIntoDB,
 };
