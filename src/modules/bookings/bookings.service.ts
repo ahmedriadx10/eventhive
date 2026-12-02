@@ -73,14 +73,23 @@ const insertBookintIntoDB = async (
 };
 
 const retriveBookingsFromDB = async (id: number) => {
-  const { rows } = await pool.query(
-    `
-    SELECT id,tickets_booked,total_price,status,created_at FROM bookings 
-    WHERE attendee_id=$1 
-    ORDER BY created_at DESC
-    `,
-    [id],
-  );
+  
+  // const { rows } = await pool.query(
+  //   `
+  //   SELECT id,tickets_booked,total_price,status,created_at,event_id FROM bookings 
+  //   WHERE attendee_id=$1 
+  //   ORDER BY created_at DESC
+  //   `,
+  //   [id],
+  // );
+const {rows}=await pool.query(`
+  SELECT b.id,b.tickets_booked,b.total_price,b.status,b.created_at,
+json_build_object('id',e.id,'title',e.title,'date',e.date,'location',e.location) AS event
+FROM bookings b 
+INNER JOIN events e ON e.id = b.event_id  
+WHERE b.attendee_id=$1
+ORDER BY b.created_at DESC
+  `,[id])
 
   return rows;
 };
