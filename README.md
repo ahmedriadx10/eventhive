@@ -6,10 +6,10 @@ EventHive is a RESTful backend API for an **Event Management & Ticket Booking** 
 
 ## 🔗 Project Links
 
-- **Live Deployment URL:** [`https://eventhive-indol.vercel.app`]
-- **Interview Video Link 1:** [`https://drive.google.com/file/d/1Sfa7heIyME3s-HTtQv6qPknb_KWV3Hr_/view?usp=drive_link`]
-- **Interview Video Link 1:** [`https://drive.google.com/file/d/1eBuGFjptQB9PEVjg3HKys-L90ew_Wi9Y/view?usp=drive_link`]
-- **Repository URL:** [`https://github.com/ahmedriadx10/eventhive`]
+- **Live Deployment URL:** `https://eventhive-indol.vercel.app`
+- **Interview Video Link 1:** `https://drive.google.com/file/d/1Sfa7heIyME3s-HTtQv6qPknb_KWV3Hr_/view?usp=drive_link`
+- **Interview Video Link 1:** `https://drive.google.com/file/d/1eBuGFjptQB9PEVjg3HKys-L90ew_Wi9Y/view?usp=drive_link`
+- **Repository URL:** [`https://github.com/ahmedriadx10/eventhive`
 
 ---
 
