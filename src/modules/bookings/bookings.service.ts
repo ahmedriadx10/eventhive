@@ -84,32 +84,82 @@ const retriveBookingsFromDB = async (id: number) => {
 
   return rows;
 };
-const updateBookingIntoDB = async (bookingId: string,userId:number) => {
+const updateBookingIntoDB = async (bookingId: string, userId: number) => {
   const parseBookingId = parseInt(bookingId);
-
-  if (Number.isNaN(NaN))
+  // console.log('parsed booking id',parseBookingId)
+  if (Number.isNaN(parseBookingId))
     throw new AppError("Validation failed", 400, [
       { field: "id", message: "Invalid booking id" },
     ]);
 
-const {rows:[booking]}=await pool.query(`
+  const {
+    rows: [booking],
+  } = await pool.query(
+    `
 SELECT * FROM bookings 
 WHERE id=$1
-  `,[parseBookingId])
+  `,
+    [parseBookingId],
+  );
 
-if(!booking) throw new AppError("Booking not found",404)
+  if (!booking) throw new AppError("Booking not found", 404);
 
-const {attendee_id,event_id,date,status,ticket_booked}=booking
+  const { attendee_id, event_id, status, tickets_booked } = booking;
+// console.log("booking status",status)
+  if (attendee_id !== userId)
+    throw new AppError(
+      "Forbidden access - only ticket owner can cancel booking",
+      403,
+    );
+
+  if (status === "cancelled")
+    throw new AppError("Conflict - booking already cancelled", 409);
+// console.log('event_id',event_id)
+  const {
+    rows: [event],
+  } = await pool.query(
+    `
+    SELECT * FROM events 
+    WHERE id=$1
+    `,
+    [event_id],
+  );
+
+  // console.log('event',event)
+
+  if (new Date(event.date) < new Date())
+    throw new AppError(
+      "A booking cannot be cancelled after the event has started",
+      400,
+    );
+
+  const {
+    rows: [updatedBooking],
+  } = await pool.query(
+    `
+  UPDATE bookings 
+  SET status=$1,
+  updated_at=NOW()
+  WHERE id=$2
+  `,
+    ["cancelled", parseBookingId],
+  );
+// console.log('ticket booked',tickets_booked)
+  const calculateAvailableSeat = event.available_seats + tickets_booked;
+  // console.log('calulated available seat',calculateAvailableSeat)
+  const updateEvent = await pool.query(
+    `
+UPDATE events 
+SET available_seats=$1,updated_at=NOW()
+WHERE id=$2  
+`,
+    [calculateAvailableSeat, event_id],
+  );
 
 
-if(attendee_id !== userId) throw new AppError('Forbidden access - only ticket owner can cancel booking',403)
-
-if(status ==='cancelled') throw new AppError('Conflict - booking already cancelled',409)
+return updatedBooking
 
 
-  const {rows:[event]}=await pool.query(`
-    
-    `)
 
 };
 
