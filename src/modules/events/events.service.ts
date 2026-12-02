@@ -7,26 +7,56 @@ const insertEvnetIntoDB = async (
   eventPayload: IEventPayload,
 ) => {
   if (!eventPayload) {
-    throw new AppError("All required fields must be provided", 400);
+    throw new AppError("Validation failed", 400, [
+      { field: "title", message: "title is required" },
+      { field: "description", message: "description is required" },
+      { field: "category", message: "category is required" },
+      { field: "date", message: "date is required" },
+      { field: "location", message: "location is required" },
+      { field: "total_seats", message: "total_seats is required" },
+      { field: "price", message: "price is required" },
+    ]);
   }
 
   const { title, description, category, date, location, price, total_seats } =
     eventPayload;
 
-  if (
-    !title ||
-    !description ||
-    !category ||
-    !date ||
-    !location ||
-    price === undefined ||
-    total_seats === undefined
-  )
-    throw new AppError("All required fields must be provided", 400);
+  if (!title)
+    throw new AppError("Validation failed", 400, [
+      { field: "title", message: "title is required" },
+    ]);
+  if (!description)
+    throw new AppError("Validation failed", 400, [
+      { field: "description", message: "description is required" },
+    ]);
+  if (!category)
+    throw new AppError("Validation failed", 400, [
+      { field: "category", message: "category is required" },
+    ]);
+  if (!date)
+    throw new AppError("Validation failed", 400, [
+      { field: "date", message: "date is required" },
+    ]);
+  if (!location)
+    throw new AppError("Validation failed", 400, [
+      { field: "location", message: "location is required" },
+    ]);
 
-  if (price < 0) throw new AppError("Price must be 0 or greater", 400);
+  if (total_seats === undefined || total_seats === null)
+    throw new AppError("Validation failed", 400, [
+      { field: "total_seats", message: "total_seats is required" },
+    ]);
 
-  if (total_seats <= 0)
+  if (price === undefined || price === null) {
+    throw new AppError("Validation failed", 400, [
+      { field: "price", message: "price is required" },
+    ]);
+  }
+
+  if (isNaN(price) || price < 0)
+    throw new AppError("Price must be 0 or greater", 400);
+
+  if (isNaN(total_seats) || total_seats <= 0)
     throw new AppError("Total seats must be greater than 0", 400);
 
   const result = await pool.query(
@@ -39,7 +69,7 @@ const insertEvnetIntoDB = async (
       title,
       description,
       category,
-      new Date(),
+      date,
       location,
       total_seats,
       total_seats,
@@ -63,7 +93,10 @@ const retriveAllEvents = async () => {
 const retriveSingleEvent = async (reqParamsId: string) => {
   const id = parseInt(reqParamsId, 10);
 
-  if (Number.isNaN(id)) throw new AppError("Invalid event id", 400);
+  if (Number.isNaN(id))
+    throw new AppError("Validation failed", 400, [
+      { field: "id", message: "Invalid event id" },
+    ]);
 
   const {
     rows: [event],
@@ -99,7 +132,10 @@ const updateEventIntoDB = async (
 ) => {
   const parseEventId = parseInt(eventId);
 
-  if (Number.isNaN(parseEventId)) throw new AppError("Invalid event id", 400);
+  if (Number.isNaN(parseEventId))
+    throw new AppError("Validation failed", 400, [
+      { field: "event_id", message: "Invalid event id" },
+    ]);
 
   if (!eventPayload || Object.keys(eventPayload).length === 0)
     throw new AppError("At least one update field required", 400);
@@ -142,7 +178,7 @@ AND status = 'confirmed'
 
   let sqlQuery = `
   UPDATE events 
-  SET title=COALESCE($1,title),description=COALESCE($2,description),category=COALESCE($3,category),date=COALESCE($4,date),location=COALESCE($5,location),total_seats=COALESCE($6,total_seats),available_seats=COALESCE($7,available_seats),price=COALESCE($8,price)
+  SET title=COALESCE($1,title),description=COALESCE($2,description),category=COALESCE($3,category),date=COALESCE($4,date),location=COALESCE($5,location),total_seats=COALESCE($6,total_seats),available_seats=COALESCE($7,available_seats),price=COALESCE($8,price),updated_at=NOW()
   WHERE id=$9 RETURNING *
   `;
 
@@ -152,7 +188,7 @@ AND status = 'confirmed'
     category ?? null,
     date ?? null,
     location ?? null,
-    total_seats ?? null,
+    null, // can send only null because if total_seats is not provided, we want to keep the existing value
     null, // can send only null
     price ?? null,
     eventId,
@@ -226,10 +262,7 @@ const deleteEventFromDB = async (userId: number, eventId: string) => {
     [eventId],
   );
 
-
-return null
-
-
+  return null;
 };
 
 export const eventService = {

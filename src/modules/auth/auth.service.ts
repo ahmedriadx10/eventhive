@@ -1,16 +1,32 @@
 import pool from "../../db";
 import { AppError } from "../../utils/AppError";
-import  { jwtTokneHelper } from "../../utils/jwtTokenHelper";
+import { jwtTokneHelper } from "../../utils/jwtTokenHelper";
 import { passwordHelpers } from "../../utils/passwordHelpers";
 import type { ILoginUser, IUser } from "./auth.interface";
 
 const insertUserIntoDB = async (payload: IUser) => {
   if (!payload) {
-    throw new AppError("All required fields must be provided", 400);
+    throw new AppError("Validation failed", 400, [
+      { field: "name", message: "Name is required" },
+      { field: "email", message: "Email is required" },
+      { field: "password", message: "Password is required" },
+    ]);
   }
   const { name, email, password, role } = payload;
-  if (!name || !email || !password) {
-    throw new AppError("All required fields must be provided", 400);
+  if (!name) {
+    throw new AppError("Validation failed", 400, [
+      { field: "name", message: "Name is required" },
+    ]);
+  }
+  if (!email) {
+    throw new AppError("Validation failed", 400, [
+      { field: "email", message: "Email is required" },
+    ]);
+  }
+  if (!password) {
+    throw new AppError("Validation failed", 400, [
+      { field: "password", message: "Password is required" },
+    ]);
   }
 
   if (role) {
@@ -50,12 +66,23 @@ WHERE email=$1
 
 const retriveUserFromDB = async (payload: ILoginUser) => {
   if (!payload) {
-    throw new AppError("All required fields must be provided", 400);
+    throw new AppError("Validation failed", 400, [
+      { field: "email", message: "Email is required" },
+      { field: "password", message: "Password is required" },
+    ]);
   }
   const { email, password } = payload;
 
-  if (!email || !password) {
-    throw new AppError("All required fields must be provided", 400);
+  if (!email) {
+    throw new AppError("Validation failed", 400, [
+      { field: "email", message: "Email is required" },
+    ]);
+  }
+
+  if (!password) {
+    throw new AppError("Validation failed", 400, [
+      { field: "password", message: "Password is required" },
+    ]);
   }
 
   const {
@@ -76,8 +103,10 @@ const retriveUserFromDB = async (payload: ILoginUser) => {
     throw new AppError("Invalid email or password ", 401);
   }
 
-
-  const token=jwtTokneHelper.generateAccessToken({id:user.id,role:user.role})
+  const token = jwtTokneHelper.generateAccessToken({
+    id: user.id,
+    role: user.role,
+  });
 
   return { token, user };
 };

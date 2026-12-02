@@ -8,18 +8,34 @@ const insertBookintIntoDB = async (
   bookingPayload: IEventBooking,
 ) => {
   if (!bookingPayload) {
-    throw new AppError("All required fields must be provided", 400);
+    throw new AppError("Validation failed", 400, [
+      { field: "event_id", message: "event_id is required" },
+      { field: "tickets_booked", message: "tickets_booked is required" }
+    ]);
   }
 
   const { event_id, tickets_booked } = bookingPayload;
   // NB: if user never sent event_id or tickets_booked can send validate error
-
+if(!event_id){
+  throw new AppError("Validation failed", 400, [
+    { field: "event_id", message: "event_id is required" }
+  ]);
+}
+if(!tickets_booked){
+  throw new AppError("Validation failed", 400, [
+    { field: "tickets_booked", message: "tickets_booked is required" }
+  ]);
+}
   //parsing event_id and tickets_booked
   const parseEventId = parseInt(event_id);
   const parseTicketsBooked = parseInt(tickets_booked);
-  if (Number.isNaN(parseEventId)) throw new AppError("Invalid event_id", 400);
+  if (Number.isNaN(parseEventId)) throw new AppError("Validation failed", 400, [
+    { field: "event_id", message: "Invalid event_id" }
+  ]);
   if (Number.isNaN(parseTicketsBooked))
-    throw new AppError("Invalid tickets_booked amount", 400);
+    throw new AppError("Validation failed", 400, [
+      { field: "tickets_booked", message: "Invalid tickets_booked amount" }
+    ]);
 
   const {
     rows: [event],
