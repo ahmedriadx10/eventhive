@@ -84,7 +84,34 @@ const retriveBookingsFromDB = async (id: number) => {
 
   return rows;
 };
-const updateBookingIntoDB = async () => {};
+const updateBookingIntoDB = async (bookingId: string,userId:number) => {
+  const parseBookingId = parseInt(bookingId);
+
+  if (Number.isNaN(NaN))
+    throw new AppError("Validation failed", 400, [
+      { field: "id", message: "Invalid booking id" },
+    ]);
+
+const {rows:[booking]}=await pool.query(`
+SELECT * FROM bookings 
+WHERE id=$1
+  `,[parseBookingId])
+
+if(!booking) throw new AppError("Booking not found",404)
+
+const {attendee_id,event_id,date,status,ticket_booked}=booking
+
+
+if(attendee_id !== userId) throw new AppError('Forbidden access - only ticket owner can cancel booking',403)
+
+if(status ==='cancelled') throw new AppError('Conflict - booking already cancelled',409)
+
+
+  const {rows:[event]}=await pool.query(`
+    
+    `)
+
+};
 
 export const bookingsService = {
   insertBookintIntoDB,

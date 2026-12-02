@@ -29,6 +29,7 @@ const verifyToken =async (req: Request, res: Response, next: NextFunction) => {
 
       if(!queryResult.rowCount){throw new AppError('User not found',404)}
 
+   
 
     req.user = decodedUser;
 

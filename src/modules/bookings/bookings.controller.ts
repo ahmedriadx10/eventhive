@@ -35,14 +35,33 @@ const user=req.user as JwtPayload
         data: result,
       });
   } catch (error: any) {
-    console.log(error)
+    // console.log(error)
     res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Internal server error",
     });
   }
 };
-const cancelBooking = async (req: Request, res: Response) => {};
+const cancelBooking = async (req: Request, res: Response) => {
+
+
+  try {
+    const user=req.user as JwtPayload
+    const {id}=req.params
+    const result=await bookingsService.updateBookingIntoDB(id as string,user.id)
+
+    res.status(200).json({success:true,message:"Booking cancelled successfully",data:result})
+
+
+  } catch (error:any) {
+        console.log(error)
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+
+};
 
 export const bookingControllers = {
   bookEventTicket,

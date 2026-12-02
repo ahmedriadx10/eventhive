@@ -124,11 +124,7 @@ const updateEventIntoDB = async (
   if (!event) throw new AppError("Event not found", 404);
 
   if (event.organizer_id !== userId)
-    throw new AppError("Forbidden Access", 403);
-
-
-
-
+    throw new AppError("Forbidden Access - not the owner", 403);
 
   // calculate total booking for this event
 
@@ -147,21 +143,20 @@ AND status = 'confirmed'
   let sqlQuery = `
   UPDATE events 
   SET title=COALESCE($1,title),description=COALESCE($2,description),category=COALESCE($3,category),date=COALESCE($4,date),location=COALESCE($5,location),total_seats=COALESCE($6,total_seats),available_seats=COALESCE($7,available_seats),price=COALESCE($8,price)
-
   WHERE id=$9 RETURNING *
   `;
 
   let sqlQueryParams = [
-      title ?? null,
-      description ?? null,
-      category ?? null,
-      date ?? null,
-      location ?? null,
-      total_seats ?? null,
-     null, // can send only null
-      price ?? null,
-      eventId,
-    ];
+    title ?? null,
+    description ?? null,
+    category ?? null,
+    date ?? null,
+    location ?? null,
+    total_seats ?? null,
+    null, // can send only null
+    price ?? null,
+    eventId,
+  ];
 
   if (total_seats && Number.isInteger(total_seats) && total_seats > 0) {
     if (total_seats < totalBookedSeats)
@@ -182,13 +177,59 @@ AND status = 'confirmed'
       price ?? null,
       eventId,
     ];
-  }else{
-    throw new AppError("Total seats must be positive", 400);
   }
-
   const updateEvent = await pool.query(sqlQuery, sqlQueryParams);
 
   return updateEvent.rows[0];
+};
+
+const deleteEventFromDB = async (userId: number, eventId: string) => {
+  const parseEventId = parseInt(eventId);
+
+  if (Number.isNaN(parseEventId))
+    throw new AppError("Validation failed", 400, [
+      { field: "event_id", message: "event id is not valid" },
+    ]);
+
+  const {
+    rows: [event],
+  } = await pool.query(
+    `
+    SELECT organizer_id FROM events 
+    WHERE id=$1
+    `,
+    [eventId],
+  );
+
+  if (!event) throw new AppError("Event not found", 404);
+
+  if (event.organizer_id !== userId)
+    throw new AppError("Forbidden Access - not the owner", 403);
+
+  const { rows: confirmedTickets } = await pool.query(
+    `
+    SELECT tickets_booked FROM bookings 
+    WHERE event_id=$1 AND status='confirmed'
+    `,
+    [eventId],
+  );
+
+  if (confirmedTickets.length) {
+    throw new AppError("Event has confirmed bookings cannot be deleted", 400);
+  }
+
+  const deleteEvent = await pool.query(
+    `
+  DELETE FROM events
+  WHERE id=$1
+  `,
+    [eventId],
+  );
+
+
+return null
+
+
 };
 
 export const eventService = {
@@ -196,4 +237,5 @@ export const eventService = {
   retriveAllEvents,
   retriveSingleEvent,
   updateEventIntoDB,
+  deleteEventFromDB,
 };

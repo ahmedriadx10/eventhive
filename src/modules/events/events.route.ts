@@ -14,7 +14,7 @@ eventsRouter.post(
   eventControllers.createEvent,
 );
 eventsRouter.patch('/:id',authMiddleware.verifyToken,authMiddleware.verifyRole(USER_ROLES.organizer),eventControllers.updateSingleEvent)
-
+eventsRouter.delete('/:id',authMiddleware.verifyToken,authMiddleware.verifyRole(USER_ROLES.organizer),eventControllers.deleteEvent)
 
 
 export default eventsRouter;

@@ -68,13 +68,31 @@ const updateSingleEvent = async (req: Request, res: Response) => {
       req.body,
     );
 
-    res
-      .status(200)
-      .json({
-        success: true,
-        message: "Event updated successfully",
-        data: result,
-      });
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    // console.log("error from update handler", error);
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+const deleteEvent = async (req: Request, res: Response) => {
+  try {
+    const user = req.user as JwtPayload;
+    const { id } = req.params;
+    const result = await eventService.deleteEventFromDB(user.id, id as string);
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: result,
+    });
   } catch (error: any) {
     console.log("error from update handler", error);
     res.status(error.statusCode || 500).json({
@@ -89,4 +107,5 @@ export const eventControllers = {
   getAllEvent,
   getSingleEventById,
   updateSingleEvent,
+  deleteEvent,
 };
